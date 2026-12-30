@@ -1,12 +1,27 @@
 # ThreadKite · 纸鸢看板
 
-[English](README.md) · [下载源码](https://github.com/Nominalmagician/threadkite/archive/refs/heads/main.zip) · [适配器文档](ADAPTERS.md) · [安全说明](SECURITY.md)
+[English](README.md) · [Windows 桌面版](https://github.com/Nominalmagician/threadkite/releases/tag/desktop-v1.1.0) · [下载源码](https://github.com/Nominalmagician/threadkite/archive/refs/heads/main.zip) · [适配器文档](ADAPTERS.md) · [安全说明](SECURITY.md)
 
-ThreadKite 用于集中跟踪多个 AI 编程助手的本地会话。看板从会话日志和本地数据库中读取记录，在浏览器中按项目、工具和状态展示任务进度、待答复的问题及执行结果。
+ThreadKite 用于集中跟踪多个 AI 编程助手的本地会话。看板从会话日志和本地数据库中读取记录，按项目、工具和状态展示任务进度、待答复的问题及执行结果。可选择 Windows 桌面版或网页版。
 
 内置 Codex、Claude Code、Gemini CLI、Copilot CLI 和 OpenCode 适配器。其他工具可通过 JSONL 事件文件接入。
 
-## 安装与启动
+## Windows 桌面版
+
+[下载 Windows x64 便携包](https://github.com/Nominalmagician/threadkite/releases/download/desktop-v1.1.0/ThreadKite-Desktop-1.1.0-win-x64.zip) · [使用说明](desktop/README.md) · [构建与测试](desktop/BUILDING.md) · [浅色预览](desktop/preview-light.png)
+
+在 Windows 11 x64 上解压便携包，双击 `ThreadKite.exe`。桌面版使用 WPF 和 Windows 自带的 SQLite 组件，需要 .NET Framework 4.8 或更高版本。无需浏览器、Node.js 或本地 HTTP 服务。
+
+- 顶部统计栏按状态筛选会话。卡片列数随窗口宽度与字号调整。
+- 「设置 → 外观」支持跟随系统、浅色和深色。深色时点击顶栏的太阳切换到浅色，浅色时点击月亮切换到深色。
+- 界面字号可在 80% 至 140% 之间调整。使用 `Ctrl` 加 `+` 或 `-` 调整，`Ctrl+0` 还原。
+- `Ctrl+M` 切换迷你窗口，`Ctrl+Q` 退出。默认关闭窗口后驻留系统托盘。
+
+![纸鸢看板 Windows 桌面版深色主题，使用 13 个模拟会话展示单行概览与紧凑卡片。](desktop/preview-dark.png)
+
+下文介绍网页版的运行方式、参数和存储位置。桌面版的配置和快捷键见[桌面版使用说明](desktop/README.md)。
+
+## 网页版安装与启动
 
 运行看板需要 [Node.js 24 或更高版本](https://nodejs.org/zh-cn) 和现代浏览器。服务端仅使用 Node.js 内置模块，无需安装第三方依赖或配置 API 密钥。
 

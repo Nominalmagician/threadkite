@@ -1,0 +1,14 @@
+bin/
+dist/
+qa/
+obj/
+*.log
+*.local
+*.pdb
+*.user
+*.sqlite*
+*.dpapi
+*.jsonl
+*.json
+*.zip
+*.bak

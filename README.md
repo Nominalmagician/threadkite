@@ -1,12 +1,27 @@
 # ThreadKite
 
-[简体中文](README.zh-CN.md) · [Adapter guide](ADAPTERS.md) · [Privacy](SECURITY.md) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Windows desktop](https://github.com/Nominalmagician/threadkite/releases/tag/desktop-v1.1.0) · [Adapter guide](ADAPTERS.md) · [Privacy](SECURITY.md) · [MIT](LICENSE)
 
-**One local dashboard for parallel coding sessions.** See which agents need an answer, which runs went quiet and what changed while you were away.
+ThreadKite groups local coding sessions by project, tool and status. Both the Windows desktop app and the web dashboard read local records from Codex, Claude Code, Gemini CLI, Copilot CLI, OpenCode and custom JSONL feeds.
+
+## Windows desktop
+
+[Download the portable x64 ZIP](https://github.com/Nominalmagician/threadkite/releases/download/desktop-v1.1.0/ThreadKite-Desktop-1.1.0-win-x64.zip) · [Release notes and checksums](https://github.com/Nominalmagician/threadkite/releases/tag/desktop-v1.1.0) · [Source](desktop/) · [中文使用说明](desktop/README.md)
+
+Extract the archive and run `ThreadKite.exe` on Windows 11 x64 with .NET Framework 4.8 or later. The WPF app reads local records through Windows SQLite. It runs without a browser, Node.js or a local HTTP server. The desktop interface is in Simplified Chinese.
+
+- Select a status in the single-row overview to filter the cards. The grid adapts to the window width and text size.
+- The title bar shows the destination theme. Select the sun for light mode or the moon for dark mode. Choose **跟随系统** in Settings or the tray menu to resume following the Windows app theme.
+- Use `Ctrl` with `+` or `-` to adjust text size from 80% to 140%. Press `Ctrl+0` to reset.
+- Press `Ctrl+M` for the compact window and `Ctrl+Q` to quit. Closing the window keeps the app in the system tray by default.
+
+[Dark preview](desktop/preview-dark.png) · [Light preview](desktop/preview-light.png) · [Build instructions](desktop/BUILDING.md)
+
+## Web dashboard
 
 ![ThreadKite showing ten fictional sessions, a request for input and recent activity](preview.png)
 
-## Try it in a minute
+### Run the web dashboard
 
 Use [Node.js 24 or newer](https://nodejs.org/) and a modern browser. No package install, API key or dashboard account is required.
 

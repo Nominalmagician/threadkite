@@ -21,6 +21,8 @@
 *.png
 !preview.png
 !preview-zh.png
+!desktop/preview-dark.png
+!desktop/preview-light.png
 *.jpg
 *.jpeg
 *.webp

@@ -2,7 +2,15 @@
 
 ThreadKite is designed for one person on a trusted computer. Treat the live board, data folder and browser session as private.
 
-## What stays on disk
+## Windows desktop app
+
+The WPF app reads local agent databases and journals without starting an HTTP listener. It stores settings, review markers, notes and aliases in `%LOCALAPPDATA%\ThreadKite\Desktop\state.dpapi`. An optional `catalog.dpapi` contains local project mappings. Windows DPAPI protects these files for the current user. Programs running as that same user can still access them.
+
+On first run, the app can import existing board preferences. It leaves the original files intact. Later changes in the two editions are independent. The privacy toggle masks on-screen text while leaving counts and times visible. Use `ThreadKite.exe --demo` for screenshots. The release previews show synthetic records only.
+
+Check the SHA-256 digest in each [release](https://github.com/Nominalmagician/threadkite/releases) before running a downloaded binary. Desktop 1.1.0 does not have an Authenticode signature.
+
+## What the web dashboard stores on disk
 
 - Agent journals, exports and databases are read locally. SQLite readers request read-only access. The board does not send prompts, approve actions or write to an agent's own session store.
 - `~/.threadkite/preferences.sqlite` stores board titles, notes, stars, question review markers and review state. This data is **unencrypted**. Browser storage holds interface preferences such as language and display mode.
