@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#133f3b" />
+    <title>ThreadKite</title>
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" id="skip">Skip to tasks</a>
+    <div class="shell">
+      <aside id="sidebar" aria-label="Workspace">
+        <div class="brand">
+          <img src="/mark.svg" width="37" height="37" alt="" />
+          <div>ThreadKite<span id="subtitle"></span></div>
+          <button class="bare mobile" data-do="close-nav" aria-label="Close menu" data-icon="x"></button>
+        </div>
+        <nav id="nav"></nav>
+        <div id="source-picker"></div>
+        <div id="project-list"></div>
+        <div class="side-footer">
+          <button class="nav-btn" data-do="help">
+            <span data-icon="help"></span><span id="about"></span>
+          </button>
+          <button class="nav-btn" data-do="lang">
+            <span data-icon="layers"></span><span id="lang"></span>
+          </button>
+          <div class="local"><span data-icon="shield"></span><span id="local"></span></div>
+        </div>
+      </aside>
+      <div id="shield" hidden data-do="close-nav"></div>
+      <main id="main" tabindex="-1">
+        <div class="top">
+          <div class="heading">
+            <button class="bare mobile" data-do="open-nav" data-icon="menu" aria-label="Menu"></button>
+            <h1 id="heading">ThreadKite</h1>
+            <span id="date"></span>
+          </div>
+          <div class="tools">
+            <label class="search"
+              ><span data-icon="search"></span
+              ><input id="search" type="search" autocomplete="off" aria-label="Search" /><kbd id="shortcut"
+                >Ctrl K</kbd
+              ></label
+            >
+            <button type="button" class="bare" data-do="privacy" id="privacy" aria-label="Privacy">
+              <span data-icon="eye"></span>
+            </button>
+            <div class="sync"><span class="light"></span><span id="sync-time" aria-live="off"></span></div>
+            <button
+              class="bare"
+              data-do="refresh"
+              aria-label="Refresh"
+              id="refresh"
+              data-icon="refresh"
+            ></button>
+          </div>
+        </div>
+        <div id="notice" role="alert" hidden></div>
+        <div id="banner"></div>
+        <div id="work">
+          <section class="primary" aria-label="Tasks">
+            <div id="controls"></div>
+            <div id="content">
+              <div class="empty"><p>ThreadKite …</p></div>
+            </div>
+          </section>
+          <aside id="rail" aria-label="Attention and activity"></aside>
+        </div>
+        <footer id="foot"></footer>
+      </main>
+    </div>
+    <dialog id="drawer" aria-labelledby="panel-title"><div id="panel"></div></dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+    <noscript>Enable JavaScript to view ThreadKite. 请启用 JavaScript。</noscript>
+  </body>
+</html>
