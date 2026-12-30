@@ -1,24 +1,16 @@
-# 纸鸢看板 · ThreadKite
+# ThreadKite · 纸鸢看板
 
-[English](README.md) · [下载 ZIP](https://github.com/Nominalmagician/threadkite/archive/refs/heads/main.zip) · [接入更多工具](ADAPTERS.md)
+[English](README.md) · [下载源码](https://github.com/Nominalmagician/threadkite/archive/refs/heads/main.zip) · [适配器文档](ADAPTERS.md) · [安全说明](SECURITY.md)
 
-你让 Codex 改登录接口，让 Claude Code 补测试，然后去吃了个饭。
+ThreadKite 用于集中跟踪多个 AI 编程助手的本地会话。看板从会话日志和本地数据库中读取记录，在浏览器中按项目、工具和状态展示任务进度、待答复的问题及执行结果。
 
-回来一看，接口早就改完了，测试却一条都没跑。往上翻了翻，才发现 Claude Code 半小时前就发来一条消息。
+内置 Codex、Claude Code、Gemini CLI、Copilot CLI 和 OpenCode 适配器。其他工具可通过 JSONL 事件文件接入。
 
-> 旧版客户端还在用手机号登录，这种情况也要测吗？
+## 安装与启动
 
-**纸鸢把不同编程助手的会话放到同一张本地看板上。** 一个会话一张卡，谁在等你回话，谁还在跑，谁已经有了结果，扫一眼就知道。
+运行看板需要 [Node.js 24 或更高版本](https://nodejs.org/zh-cn) 和现代浏览器。服务端仅使用 Node.js 内置模块，无需安装第三方依赖或配置 API 密钥。
 
-![纸鸢的分栏看板。左边是进行中的任务，中间是需要你处理的事，右边是已有结果的会话。图中均为演示数据。](preview-zh.png)
-
-## 先跑起来
-
-装好 [Node.js 24 或更高版本](https://nodejs.org/zh-cn) 就能用。不用执行 `npm install`，也不用给纸鸢配 API 密钥。
-
-**Windows 用户**可以直接[下载压缩包](https://github.com/Nominalmagician/threadkite/archive/refs/heads/main.zip)，解压后双击 `start.cmd`。看板会在浏览器里打开，弹出的命令行窗口先别关。
-
-**如果你常用终端**，第一次运行下面三行命令。以后进入 `threadkite` 目录，只需运行最后一行。
+### 命令行启动
 
 ```sh
 git clone https://github.com/Nominalmagician/threadkite.git
@@ -26,109 +18,123 @@ cd threadkite
 node threadkite.cjs
 ```
 
-如果浏览器没弹出来，手动打开[本机看板](http://127.0.0.1:42317/)。界面语言可以在左下角切换。用完后在终端按 `Ctrl+C` 就能关掉服务。
+启动后，浏览器自动打开 [http://127.0.0.1:42317/](http://127.0.0.1:42317/)。服务在当前终端运行，按 `Ctrl+C` 停止。再次启动时，在项目根目录执行 `node threadkite.cjs` 即可。
 
-> **想先试试，不读自己的聊天记录？** 把启动命令换成 `node threadkite.cjs --demo`。[演示看板](http://127.0.0.1:42318/)里有十个虚构任务，可以放心试。重启演示后，卡片和备注都会恢复原样。
+Windows 用户也可[下载 ZIP 压缩包](https://github.com/Nominalmagician/threadkite/archive/refs/heads/main.zip)，解压后双击 `start.cmd` 启动。运行期间需保持命令行窗口打开。
 
-## 同时跑着十几个任务，怎么看？
-
-任务区右上角有三个视图。想多看几条就选列表，想按进度分组就选分栏看板，平时用默认的卡片视图就好。
-
-### 先看「等我答复」
-
-开头那条消息，就在图里「待处理」一栏的第一张卡上。点顶部的「等我答复」，就能把所有等你拿主意的任务单独挑出来。
-
-**记得回到原来的对话里答复。** 在看板上点「标记已处理」只会收起提醒。用 Codex 桌面版时，点卡片上的「原会话」就能直接跳回去。
-
-### 再看这段时间有哪些进展
-
-打开左侧的「离开后回顾」，选「近一小时」。同一个会话的消息会排在一起，哪一步做完了、哪一步出了错，顺着看下来就清楚了。
-
-下次离开前，先在回顾页点一下「全部标为已读」。回来选「上次回顾后」，就能从上次读到的地方接着看。找不到这个按钮时，把左侧的「来源」切回「全部来源」。
-
-### 给明天的自己留句话
-
-点开卡片，在「我的下一步」里写一句「明早用旧版客户端再测一次」。纸鸢会自动保存。第二天就算忘了是哪条会话，按 `Ctrl+K`（Mac 用 `⌘K`）搜「旧版客户端」也能找到。
-
-看完结果，点「收好本轮」就能把卡片从总览里收起来。这条会话有了新进展，卡片会再出现。
-
-## 「已回复」和「本轮完成」有什么区别？
-
-**「已回复」只说明助手发来了消息，后面可能还有步骤要跑。** 看到「本轮完成」，才说明这轮任务已经结束。至于代码能不能用、测试过没过，还得看实际结果。
-
-纸鸢根据助手留在本机的记录判断进度。进行中的任务如果连续 15 分钟没有新记录，就会显示「较久无更新」。有时只是测试跑得久，可以回原窗口确认一下。
-
-看板在前台时每 10 秒刷新一次，切回这个标签页时也会刷新。
-
-## 能接哪些工具？
-
-| 工具 | 怎么接 | 能看到什么 |
-| --- | --- | --- |
-| Codex 桌面版 / CLI | 自动读取本机记录 | 任务进度、提问、子任务和部分交付文件 |
-| Claude Code | 自动读取项目会话 | 对话、通过 `AskUserQuestion` 提出的问题和本轮状态 |
-| Gemini CLI | 自动读取聊天记录 | 最近的对话，消息有修改或撤回时也会跟着更新 |
-| Copilot CLI | 自动读取会话日志 | 工具调用进度、回复、报错和完成记录 |
-| OpenCode | 把导出的 JSON 放进 `~/.threadkite/opencode/`，或指定兼容的 SQLite 数据库 | 对话、完成状态和报错 |
-| 自己写的脚本或其他助手 | 往本地 JSONL 文件里追加消息 | 你写入的进度、结果和待确认的问题 |
-
-Codex 桌面版已用真实会话验证。其他工具目前只用模拟日志做过测试，不同版本的记录格式可能有差别。默认目录和配置方法见[接入指南（英文）](ADAPTERS.md)。
-
-### 只想看某个工具的会话
-
-如果只是想让看板清爽一点，在左侧「来源」里选就行。要让纸鸢只读取指定工具的记录，启动时加上 `--sources`。比如下面这条命令只读 Codex 和 Claude Code 的会话。
+### 演示模式
 
 ```sh
-node threadkite.cjs --sources codex,claude
+node threadkite.cjs --demo
 ```
 
-<details>
-<summary>自己的脚本也想放上来？用 PowerShell 试着加一张卡</summary>
+演示模式使用模拟会话，不读取本机编程助手的记录。默认地址为 [http://127.0.0.1:42318/](http://127.0.0.1:42318/)。演示中的备注、星标和已读状态仅保存在内存中，服务停止后清空。
 
-用 `node threadkite.cjs` 启动看板。在 `threadkite` 目录再开一个 PowerShell 窗口，运行下面两行。
+## 数据源配置
+
+启动时，ThreadKite 按下表中的路径查找会话记录。`~` 表示运行 Node.js 的用户主目录。更改环境变量后需重启服务。
+
+| 数据源 | `--sources` 标识 | 默认读取位置 | 环境变量 |
+| --- | --- | --- | --- |
+| Codex 桌面版及 CLI | `codex` | `~/.codex/` 下的 SQLite 索引和 `sessions/` 日志 | `CODEX_HOME` |
+| Claude Code | `claude` | `~/.claude/projects/*/*.jsonl` | `CLAUDE_CONFIG_DIR` |
+| Gemini CLI | `gemini` | `~/.gemini/tmp/*/chats/` 下的会话 JSON 和 JSONL 文件 | `THREADKITE_GEMINI_HOME` |
+| Copilot CLI | `copilot` | `~/.copilot/session-state/*/events.jsonl` | `COPILOT_HOME` |
+| OpenCode | `opencode` | `~/.threadkite/opencode/*.json` | `THREADKITE_OPENCODE_DIR` |
+| 自定义事件 | `feed` | `~/.threadkite/events.jsonl` | `THREADKITE_FEED` |
+
+- Codex、Claude Code、Gemini CLI 和 Copilot CLI 的环境变量指向各自的配置根目录。例如，`CLAUDE_CONFIG_DIR` 应指向包含 `projects` 的目录。
+- OpenCode 默认读取导出的会话快照。要查看后续进展，需重新导出会话，或将 `THREADKITE_OPENCODE_DB` 设为兼容的 SQLite 数据库文件的完整路径。
+
+以下命令仅加载 Codex 和 Claude Code 的记录，每个来源最多读取 60 个近期文件或会话。
+
+```sh
+node threadkite.cjs --sources codex,claude --limit 60
+```
+
+`--sources` 控制实际读取的数据源。侧栏中的「来源」筛选仅改变当前页面的显示范围。
+
+Codex 桌面版已通过本机实际会话验证，其他适配器使用模拟数据测试。不同版本的日志格式可能存在差异。各适配器支持的事件、数据库结构和读取限制见[适配器文档](ADAPTERS.md)。
+
+## 看板操作
+
+![ThreadKite 分栏视图，按进行中、待处理和已有结果分组。截图使用模拟数据。](preview-zh.png)
+
+| 功能 | 操作与行为 |
+| --- | --- |
+| 任务总览 | 显示近七天的会话，以及仍在进行、待答复、已加星标或有备注的会话。可在卡片、列表和分栏视图之间切换。 |
+| 筛选与搜索 | 按项目、来源或状态筛选。按 `Ctrl+K`（macOS 为 `⌘K`）搜索标题、项目、消息和备注。 |
+| 会话详情 | 点击卡片查看本轮目标、最近进展和历史记录。部分 Codex 会话还可查看子任务、定位交付文件或跳转到原会话。 |
+| 待答复问题 | 点击「等我答复」查看待处理的问题。「标记已处理」仅更新看板中的提醒，实际答复需在原工具中提交。 |
+| 进度回顾 | 在「离开后回顾」中按近一小时、今天或近七天查看更新。选择「全部来源」后可点击「全部标为已读」，下次通过「上次回顾后」查看新增进展。 |
+| 会话整理 | 支持星标、修改看板标题和保存备注。「收好本轮」将当前结果移出总览。会话开始新一轮或结果更新后，卡片会重新显示。 |
+
+页面处于前台时，每 10 秒刷新一次。切回看板标签页时会立即刷新。界面语言可在侧栏底部切换。
+
+## 状态判定
+
+每张卡片对应一个会话，状态由最近一轮的记录决定。不同工具提供的状态信息有所差异。
+
+| 状态 | 判定依据 |
+| --- | --- |
+| 排队中 | 数据源中有尚未执行的请求。 |
+| 进行中 | 已记录任务开始或执行活动，尚未收到结束信号。 |
+| 等我答复 | 检测到尚未处理的提问。根据消息措辞推断的请求会标为「可能待答复」。 |
+| 等待唤醒 | Codex 记录了计划唤醒时间，当前仍处于等待期。 |
+| 较久无更新 | 进行中的会话连续 15 分钟没有新活动。仅凭这一状态无法判断任务是否失败。 |
+| 已回复 | 已收到助手的文字回复，尚未确认本轮结束。 |
+| 本轮完成 | 已收到本轮结束信号。该状态不保证测试通过或交付结果符合要求。 |
+| 已中断 / 失败 | 数据源记录了中断、取消或执行错误。 |
+| 状态未知 | 现有记录不足以判断当前进度。 |
+
+## 命令行参数
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--sources <列表>` | 全部数据源 | 多个标识用英文逗号分隔。命令行参数优先于环境变量 `THREADKITE_SOURCES`。 |
+| `--limit <数量>` | `120` | 每个数据源的读取上限，取值范围为 1–500。 |
+| `--port <端口>` | `42317` | 指定本机端口。演示模式默认使用 `42318`。 |
+| `--no-open` | 关闭 | 启动服务时不自动打开浏览器。 |
+| `--demo` | 关闭 | 使用内置模拟数据。 |
+| `--check` | 关闭 | 列出数据源、会话数量、记录格式和读取错误数后退出，不输出对话正文。 |
+| `-h`、`--help` | — | 显示命令行帮助。 |
+
+## 接入自定义任务
+
+`emit` 子命令从标准输入读取一个 UTF-8 编码的 JSON 对象，并将事件追加到本地文件。看板需启用 `feed` 数据源。
+
+以下 PowerShell 示例依次写入同一任务的开始和完成事件。
 
 ```powershell
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-'{"id":"docs","title":"检查文档里的链接","status":"running","summary":"已经检查了 42 页，还剩 8 页"}' | node threadkite.cjs emit
+
+'{"id":"docs","turn":"1","title":"文档链接检查","status":"running","summary":"已检查 42 页，共 50 页"}' | node threadkite.cjs emit
+
+'{"id":"docs","turn":"1","status":"done","summary":"检查完成，发现 3 个失效链接"}' | node threadkite.cjs emit
 ```
 
-等看板刷新，就能看到「检查文档里的链接」。再用同一个 `id` 发一条消息，原来那张卡就会更新。
+- `id` 和 `status` 为必填字段。`harness` 与 `id` 共同标识一个会话，`turn` 区分同一会话的不同轮次。
+- `status` 可取 `queued`、`running`、`waiting`、`reply`、`done`、`interrupted` 或 `failed`。状态为 `waiting` 时还需提供 `question`。
+- 事件默认写入 `~/.threadkite/events.jsonl`。`emit` 与看板服务需使用相同的事件文件路径。完整字段定义及 Python 示例见[自定义事件格式](ADAPTERS.md#send-events-from-any-tool)。
 
-```powershell
-'{"id":"docs","status":"done","summary":"50 页都查完了，有 3 个链接打不开"}' | node threadkite.cjs emit
-```
+## 数据存储与隐私
 
-更多用法见[事件格式和 Python 示例](ADAPTERS.md#send-events-from-any-tool)。
+- 服务仅监听 `127.0.0.1`。ThreadKite 以只读方式访问编程助手的会话记录，不向助手发送指令。
+- 看板标题、星标、备注及回顾状态默认保存在 `~/.threadkite/preferences.sqlite`。可通过 `THREADKITE_HOME` 更改数据目录，目录须位于源码目录之外。
+- 备注和自定义事件以明文保存在本机。界面中的隐藏按钮仅遮挡屏幕内容。公开截图或提交问题报告时，请使用 `--demo` 模式。详见[安全说明](SECURITY.md)。
 
-</details>
+## 故障排查
 
-## 常见问题
+| 现象 | 排查方法 |
+| --- | --- |
+| 未显示预期会话 | 在「全部会话」中搜索，运行 `node threadkite.cjs --check` 核对读取结果。使用 WSL、容器或其他系统账号时，检查数据源路径是否可访问。 |
+| 检查结果显示 `not found` | 对应目录或文件不存在。未使用的数据源可忽略，已安装的工具需核对路径配置。 |
+| 会话历史不完整 | 使用 `--limit` 调高会话数量上限。大型日志只读取末尾的部分记录，调高此参数不会增加单个文件的读取长度。详见[读取限制](ADAPTERS.md#limits)。 |
+| 端口被占用 | 运行 `node threadkite.cjs --port 43100`，使用终端输出的新地址访问看板。 |
+| 无法加载 `node:sqlite` | 运行 `node --version`，确认使用 Node.js 24 或更高版本。部分版本会显示实验性功能警告，该警告本身不影响启动。 |
 
-**明明有会话，为什么总览里找不到？**
+## 开发与许可
 
-先到「全部会话」里搜一下。总览主要显示最近七天的任务，也会保留还在进行、加了星标或写了备注的会话。
+在项目根目录运行 `node --test`。测试使用临时目录和模拟数据。新增数据源的实现步骤见[适配器开发指南](ADAPTERS.md#adding-a-reader)。
 
-还是找不到，打开「数据源与使用说明」，或在终端运行 `node threadkite.cjs --check`。它会列出各个工具的会话数量，不会打印聊天内容。没装的工具显示 `not found` 很正常。如果助手跑在 WSL 或容器里，记得确认看板能访问同一份记录。
-
-**为什么只看得到最近的一部分？**
-
-每种工具默认最多读取最近的 120 个文件或会话。想多看一些，可以用 `node threadkite.cjs --limit 300` 启动。特别长的日志只读末尾，详见[读取限制](ADAPTERS.md#limits)。
-
-**端口被占用了怎么办？**
-
-换个端口启动，比如 `node threadkite.cjs --port 43100`。加上 `--no-open` 可以自己打开终端里显示的网址。其他选项见 `node threadkite.cjs --help`。
-
-**启动时看到 SQLite 的警告，要紧吗？**
-
-如果只是提示 `node:sqlite` 仍是实验性功能，看板能正常打开，就可以继续用。如果提示找不到这个模块，先用 `node --version` 看看，确认装的是 Node.js 24 或更高版本。
-
-**聊天记录会上传吗？能直接截图分享吗？**
-
-纸鸢在本机读取会话，不会把聊天记录传到云端。看板只监听 `127.0.0.1`。你写的备注、改的标题、加的星标，默认都存在 `~/.threadkite/preferences.sqlite` 里。
-
-右上角的眼睛图标可以临时遮住屏幕上的文字。**要公开发截图，请用 `--demo` 演示模式**，免得把真实的项目名或对话一起发出去。详见[隐私说明](SECURITY.md)。
-
----
-
-想接入新的编程助手，欢迎参考[适配器开发指南](ADAPTERS.md#adding-a-reader)。在仓库根目录运行 `node --test` 就能跑测试。写示例和测试时，请使用虚构数据。
-
-纸鸢看板采用 [MIT 开源许可](LICENSE)。
+本项目采用 [MIT 许可证](LICENSE)。
