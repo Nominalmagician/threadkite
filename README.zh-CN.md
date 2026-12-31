@@ -1,6 +1,6 @@
 # ThreadKite · 纸鸢看板
 
-[English](README.md) · [Windows 桌面版](https://github.com/Nominalmagician/threadkite/releases/tag/desktop-v1.1.0) · [下载源码](https://github.com/Nominalmagician/threadkite/archive/refs/heads/main.zip) · [适配器文档](ADAPTERS.md) · [安全说明](SECURITY.md)
+[English](README.md) · [Windows 桌面版](https://github.com/Nominalmagician/threadkite/releases/tag/desktop-v1.2.1) · [下载源码](https://github.com/Nominalmagician/threadkite/archive/refs/heads/main.zip) · [适配器文档](ADAPTERS.md) · [安全说明](SECURITY.md)
 
 ThreadKite 用于集中跟踪多个 AI 编程助手的本地会话。看板从会话日志和本地数据库中读取记录，按项目、工具和状态展示任务进度、待答复的问题及执行结果。可选择 Windows 桌面版或网页版。
 
@@ -8,16 +8,19 @@ ThreadKite 用于集中跟踪多个 AI 编程助手的本地会话。看板从�
 
 ## Windows 桌面版
 
-[下载 Windows x64 便携包](https://github.com/Nominalmagician/threadkite/releases/download/desktop-v1.1.0/ThreadKite-Desktop-1.1.0-win-x64.zip) · [使用说明](desktop/README.md) · [构建与测试](desktop/BUILDING.md) · [浅色预览](desktop/preview-light.png)
+[下载 Windows x64 便携包](https://github.com/Nominalmagician/threadkite/releases/download/desktop-v1.2.1/ThreadKite-Desktop-1.2.1-win-x64.zip) · [单文件 EXE](https://github.com/Nominalmagician/threadkite/releases/download/desktop-v1.2.1/ThreadKite.exe) · [校验文件](https://github.com/Nominalmagician/threadkite/releases/download/desktop-v1.2.1/SHA256SUMS.txt) · [使用说明](desktop/README.md) · [构建与测试](desktop/BUILDING.md)
 
 在 Windows 11 x64 上解压便携包，双击 `ThreadKite.exe`。桌面版使用 WPF 和 Windows 自带的 SQLite 组件，需要 .NET Framework 4.8 或更高版本。无需浏览器、Node.js 或本地 HTTP 服务。
 
-- 顶部统计栏按状态筛选会话。卡片列数随窗口宽度与字号调整。
+- 单击总览栏中的状态可筛选会话。默认字号和卡片大小下，1280 × 832 逻辑像素的窗口可显示四行共 16 张卡片。
+- 在「外观」中选择预设配色或输入十六进制色值，可实时预览主题色、底色浓度和字体。卡片大小可在 80% 至 125% 之间单独调整。选择「适合窗口」可根据当前窗口和筛选结果计算卡片大小。
 - 「设置 → 外观」支持跟随系统、浅色和深色。深色时点击顶栏的太阳切换到浅色，浅色时点击月亮切换到深色。
 - 界面字号可在 80% 至 140% 之间调整。使用 `Ctrl` 加 `+` 或 `-` 调整，`Ctrl+0` 还原。
 - `Ctrl+M` 切换迷你窗口，`Ctrl+Q` 退出。默认关闭窗口后驻留系统托盘。
 
-![纸鸢看板 Windows 桌面版深色主题，使用 13 个模拟会话展示单行概览与紧凑卡片。](desktop/preview-dark.png)
+![纸鸢看板 Windows 桌面版深色主题，使用 16 个模拟会话展示总览栏和四行卡片。](desktop/preview-dark.png)
+
+[浅色主题预览](desktop/preview-light.png) · [调色盘与卡片大小设置](desktop/preview-palette.png)
 
 下文介绍网页版的运行方式、参数和存储位置。桌面版的配置和快捷键见[桌面版使用说明](desktop/README.md)。
 

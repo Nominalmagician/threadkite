@@ -24,7 +24,7 @@ namespace ThreadKite
             area=Path.GetFullPath(Path.Combine("qa","fixture-"+Guid.NewGuid().ToString("N")));
             Directory.CreateDirectory(area);
             try {
-                CheckSettings();CheckJournal();CheckAdapters();CheckSql();
+                CheckSettings();CheckAppearanceOptions();CheckJournal();CheckAdapters();CheckSql();
                 if(args.Contains("tray"))TrayTest();
             } finally {
                 string parent=Path.GetFullPath("qa");

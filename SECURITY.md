@@ -8,7 +8,9 @@ The WPF app reads local agent databases and journals without starting an HTTP li
 
 On first run, the app can import existing board preferences. It leaves the original files intact. Later changes in the two editions are independent. The privacy toggle masks on-screen text while leaving counts and times visible. Use `ThreadKite.exe --demo` for screenshots. The release previews show synthetic records only.
 
-Check the SHA-256 digest in each [release](https://github.com/Nominalmagician/threadkite/releases) before running a downloaded binary. Desktop 1.1.0 does not have an Authenticode signature.
+Preview builds keep their own settings in `%LOCALAPPDATA%\ThreadKite\DesktopPreview`. On first run, the preview copies existing desktop preferences and uses the same read-only session sources and project mappings.
+
+Check the SHA-256 digest in each [release](https://github.com/Nominalmagician/threadkite/releases) before running a downloaded binary. Desktop 1.2.1 does not have an Authenticode signature.
 
 ## What the web dashboard stores on disk
 

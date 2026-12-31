@@ -14,8 +14,17 @@ namespace ThreadKite
     {
         double SideWidth {get{return (wide<920?153:wide>=1220?179:168)+Math.Max(0,Math.Round((U.TextScale-1)*(wide<920?44:70)));}}
         double Gutter {get{return wide<920?12:wide>=1220?20:16;}}
-        double MainWidth {get{return Math.Max(360,wide-SideWidth-Gutter*2);}}
-        double BannerHeight {get{return Math.Max(40,Math.Ceiling((high<690?43:49)*Math.Max(.9,U.TextScale*.76+.24)));}}
+        double FrameInset {get{return !Testing && WindowState==WindowState.Maximized?14:0;}}
+        double MainWidth {get{return Math.Max(360,wide-FrameInset-SideWidth-Gutter*2);}}
+        double HeaderHeight {get{return Math.Max(high<690?43:49,Math.Ceiling(42*U.TextScale));}}
+        double FilterHeight {get{return Math.Max(high<690?39:44,Math.Ceiling(35*U.TextScale));}}
+        double CardViewportHeight {get{return high-FrameInset-36-HeaderHeight-BannerHeight-FilterHeight;}}
+        double BannerHeight {
+            get {
+                double h=high<650?51:high<690?56:high<740?59:high<850?63:66;
+                return Math.Max(Math.Ceiling(41*U.TextScale),Math.Min(h,Math.Floor(MainWidth/10.5)));
+            }
+        }
         bool IsSmall {get{return MainWidth<680*Math.Max(.92,U.TextScale);}}
         internal void ReleaseVisuals() {
             ClearFlash();Content=null;lanes.Clear();laneOffsets.Clear();
@@ -32,16 +41,14 @@ namespace ThreadKite
             ReleaseVisuals();
             root=U.Grid("","36 *");
             root.Background=U.B("Base");
-            if(!Testing && WindowState==WindowState.Maximized)root.Margin=new Thickness(7);
+            if(FrameInset>0)root.Margin=new Thickness(FrameInset/2);
             root.Add(Bar());
             Content=root;
             if(Mini) DrawMini(false);
             else {
-                var split=root.Add(U.Grid(SideWidth.ToString()+" *"),0,1);
-                sidebar=split.Add(U.Grid());
-                content=split.Add(U.Grid(),1);content.Margin=U.M(Gutter,0,Gutter,0);
-                DrawNavigation(); DrawPage(false);
+                DrawMainBody();
                 if(selected!="") DrawDetails(false);
+                AttachEditor();
             }
             if(keep) {
                 if(scroll!=null)scroll.ScrollToVerticalOffset(pos);
@@ -54,10 +61,16 @@ namespace ThreadKite
             UpdateSync();
             if(Store.ReadError)Flash("本机设置解密失败，原文件已保留");
         }
+        void DrawMainBody() {
+            var split=root.Add(U.Grid(SideWidth.ToString()+" *"),0,1);
+            sidebar=split.Add(U.Grid());
+            content=split.Add(U.Grid(),1);content.Margin=U.M(Gutter,0,Gutter,0);
+            DrawNavigation(); DrawPage(false);
+        }
         FrameworkElement Bar() {
             var grid=U.Grid("* a");grid.Background=U.B("Side");
             var brand=U.H(U.LogoAt(19),U.Text("纸鸢看板",12.8,"Ink",true).Space(8),!Mini?U.Text("ThreadKite",11.6,"Muted").Space(7):null);
-            if(Demo && (!Mini || U.TextScale<=1.15))brand.Add(U.Badge("演示", "Wait","WaitBg",10.5).Space(8));
+            if((Demo || Program.Preview) && (!Mini || U.TextScale<=1.15))brand.Add(U.Badge(Demo?"演示":"预览","Wait","WaitBg",10.5).Space(8));
             grid.Add(brand.Space(Mini?12:16));
             var tools=grid.Add(U.H(),1);
             WindowChrome.SetIsHitTestVisibleInChrome(tools,true);
@@ -87,6 +100,7 @@ namespace ThreadKite
         }
 
         void Navigate(string page,string group="") {
+            if(editor!=null)EndAppearance(false);
             CloseTransient();CloseDetails(false);Model.Select(page,group);
             if(sidebar!=null){DrawNavigation();DrawPage(false);}
         }
@@ -138,7 +152,7 @@ namespace ThreadKite
             double pos=keep && scroll!=null?scroll.VerticalOffset:0;
             content.Children.Clear();
             search=null;scroll=null;sync=null;dot=null;workspace=null;
-            var page=content.Add(U.Grid("",(Math.Max(high<690?43:49,Math.Ceiling(42*U.TextScale)).ToString())+" *"));
+            var page=content.Add(U.Grid("",HeaderHeight.ToString()+" *"));
             var header=page.Add(U.Grid("* a"));
             var left=header.Add(U.Grid("a *").Middle());
             var title=left.Add(U.Text(Model.Title,high<690?17:18.5,"Ink",true));
@@ -200,7 +214,9 @@ namespace ThreadKite
             foreach(var pair in choices) {
                 string value=pair.Key;bool active=value==selectedKey;
                 var row=U.Grid("* a");
-                row.Add(U.Text(pair.Value,12.5,active?"Accent":"Body",active));if(active)row.Add(U.Icon("tick","Accent",14),1);
+                var label=row.Add(U.Text(pair.Value,12.5,active?"Accent":"Body",active));
+                if(Skin.Faces.ContainsKey(value))label.FontFamily=U.Face(value);
+                if(active)row.Add(U.Icon("tick","Accent",14),1);
                 var button=U.Btn(row,()=>{CloseTransient();action(value);},"",active?"Active":"Transparent",6,0,34);
                 button.HorizontalContentAlignment=HorizontalAlignment.Stretch;button.Padding=U.M(10,0,10);
                 stack.Add(button);AutomationProperties.SetName(button,pair.Value);if(first==null || active)first=button;

@@ -38,8 +38,8 @@ namespace ThreadKite
         public Board(Storage storage,bool demo,bool testing) {
             Store=storage;Opt=Store.State;Model=new View(Opt); Demo=demo;Testing=testing;
             reader=new Reader(demo,storage);
-            UI.TextScale=Options.ValidFont(Opt.FontPercent)/100.0;
-            Title="纸鸢看板 · ThreadKite"+(demo?"  演示":""); Icon=UI.Logo;
+            UI.Typography(Opt);
+            Title=Program.AppName+" · ThreadKite"+(demo?"  演示":""); Icon=UI.Logo;
             FontFamily=UI.Font;FontSize=UI.Type(13);Language=System.Windows.Markup.XmlLanguage.GetLanguage("zh-CN");
             WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.CanResize;WindowStartupLocation=WindowStartupLocation.Manual;
             WindowChrome.SetWindowChrome(this,new WindowChrome{CaptionHeight=34,UseAeroCaptionButtons=false,GlassFrameThickness=new Thickness(0),ResizeBorderThickness=new Thickness(6),CornerRadius=new CornerRadius(0)});
@@ -47,7 +47,7 @@ namespace ThreadKite
             TextOptions.SetTextFormattingMode(this,TextFormattingMode.Display);
             TextOptions.SetTextRenderingMode(this,TextRenderingMode.ClearType);
             RenderOptions.SetBitmapScalingMode(this,BitmapScalingMode.HighQuality);
-            Theme.Apply(Theme.Resolve(Opt.Theme));Background=Theme.B("Base");
+            Theme.Apply(Theme.Resolve(Opt.Theme),Opt);Background=Theme.B("Base");
             InitBounds();
             pulse=Timer(2000,Tick);
             saveTimer=Timer(420,Save);
@@ -74,10 +74,16 @@ namespace ThreadKite
             var timer=new DispatcherTimer(DispatcherPriority.Background){Interval=TimeSpan.FromMilliseconds(millis)};
             timer.Tick+=delegate{tick();};return timer;
         }
+        internal static Size InitialSize(Rect screen,Options preferences) {
+            // Leave room for four rows at 100% without changing a restored window.
+            double w=preferences.Width>=760?preferences.Width:Math.Min(1280,screen.Width-24);
+            double h=preferences.Height>=500?preferences.Height:Math.Min(832,screen.Height-20);
+            return new Size(Math.Min(screen.Width,Math.Max(760,w)),Math.Min(screen.Height,Math.Max(500,h)));
+        }
         void InitBounds() {
             Rect screen=SystemParameters.WorkArea;
-            double w=Math.Min(screen.Width,Math.Max(760,Opt.Width>=760?Opt.Width:Math.Min(1200,screen.Width-54)));
-            double h=Math.Min(screen.Height,Math.Max(500,Opt.Height>=500?Opt.Height:Math.Min(803,screen.Height-52)));
+            Size initial=InitialSize(screen,Opt);
+            double w=initial.Width,h=initial.Height;
             double l=screen.Left+(screen.Width-w)/2,t=screen.Top+(screen.Height-h)/2;
             if(Opt.HasPosition) {l=Opt.Left;t=Opt.Top;}
             normal=Constrain(new Rect(l,t,w,h),screen);
@@ -210,6 +216,7 @@ namespace ThreadKite
         }
         internal void ToggleTheme() { ChangeTheme(Theme.Dark?"light":"dark"); }
         internal void ChangeFont(int percent) {
+            if(editor!=null){editor.Zoom(percent);return;}
             int next=Options.ValidFont(percent);
             if(Opt.FontPercent==next)return;
             Opt.FontPercent=next;UI.TextScale=next/100.0;FontSize=UI.Type(13);
@@ -222,12 +229,14 @@ namespace ThreadKite
             Opt.Theme=mode;ApplyTheme();Save();
         }
         void ApplyTheme() {
-            Theme.Apply(Theme.Resolve(Opt.Theme));Background=Theme.B("Base");
+            Theme.Apply(Theme.Resolve(Opt.Theme),Look,editor!=null);Background=Theme.B("Base");
+            if(editor!=null)editor=new PaletteEditor(this,draft);
             if(!Testing) Native.Caption(this);
             if(tray!=null)tray.Menu();
             if(ForegroundView)DrawWindow(true);
         }
         internal void TogglePrivacy() {
+            if(editor!=null)EndAppearance(false);
             Opt.Private=!Opt.Private;Model.Query="";Model.Source="";
             CloseDetails(false);Model.Bind(Model.Data);DrawWindow(false);Save();
         }
@@ -260,6 +269,7 @@ namespace ThreadKite
         }
         internal void ShowMode(bool mini) {
             if(mini!=Mini) {
+                if(editor!=null)EndAppearance(false);
                 CloseDetails(false);CaptureBounds();
                 if(WindowState!=WindowState.Normal)WindowState=WindowState.Normal;
                 Mini=mini;BoundsFor(Mini);
@@ -284,6 +294,7 @@ namespace ThreadKite
         }
         internal void ToTray() {
             if(Testing || tray==null)return;
+            if(editor!=null)EndAppearance(false);
             CaptureBounds();CloseTransient();CloseDetails(false);Save();Hide();
             nextRefresh=J.Now+60000;
             ReleaseVisuals();
@@ -303,6 +314,7 @@ namespace ThreadKite
             bool ctrl=(Keyboard.Modifiers & ModifierKeys.Control)!=0;
             if(e.Key==Key.Escape) {
                 if(popup!=null)CloseTransient();
+                else if(editor!=null)EndAppearance(false);
                 else if(selected!="")CloseDetails(true);
                 else if(Model.Query!="" && search!=null)search.Clear();
                 else if(Model.Page=="settings")Navigate("home");
@@ -310,13 +322,14 @@ namespace ThreadKite
             }
             else if(e.Key==Key.F5)Refresh(true);
             else if(ctrl && (e.Key==Key.K || e.Key==Key.F)) {
+                if(editor!=null)EndAppearance(false);
                 if(Mini)ShowMode(false);
                 if(Model.Page=="settings")Navigate("home");
                 if(selected!="")CloseDetails(true);
                 if(search!=null){search.Focus();search.SelectAll();}
             }
-            else if(ctrl && (e.Key==Key.Add || e.Key==Key.OemPlus))ChangeFont(Opt.FontPercent+5);
-            else if(ctrl && (e.Key==Key.Subtract || e.Key==Key.OemMinus))ChangeFont(Opt.FontPercent-5);
+            else if(ctrl && (e.Key==Key.Add || e.Key==Key.OemPlus))ChangeFont(Look.FontPercent+5);
+            else if(ctrl && (e.Key==Key.Subtract || e.Key==Key.OemMinus))ChangeFont(Look.FontPercent-5);
             else if(ctrl && (e.Key==Key.D0 || e.Key==Key.NumPad0))ChangeFont(100);
             else if(ctrl && e.Key==Key.M)ShowMode(!Mini);
             else if(ctrl && e.Key==Key.OemComma)ShowSettings();

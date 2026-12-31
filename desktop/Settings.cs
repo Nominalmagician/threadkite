@@ -28,20 +28,42 @@ namespace ThreadKite
             }
             appearance.Add(U.Box(choices,"Base",8,"Line",3),1);
             card.Add(U.Line(false,"Rule").Space(15,0,15));
-            var fonts=card.Add(U.Grid("* a").Space(15,12,16,12));
-            fonts.Add(U.V(U.Text("界面字号",13.6,"Ink",true),U.Para("按 Ctrl 和 + 或 − 调整，Ctrl+0 还原。",12.1,"Muted",0,18).Space(0,3)).Space(0,0,6));
-            var stepper=U.H();
-            var minus=stepper.Add(U.Tool("min","缩小字号",()=>ChangeFont(Opt.FontPercent-5),"Body",false,18,32,30));
-            minus.IsEnabled=Opt.FontPercent>80;
-            var percent=stepper.Add(U.Text(Opt.FontPercent+"%",12.8,"Ink",true));
-            percent.Width=Math.Max(57,U.Type(54));percent.TextAlignment=TextAlignment.Center;
-            var plus=stepper.Add(U.Tool("plus","放大字号",()=>ChangeFont(Opt.FontPercent+5),"Body",false,18,32,30));
-            plus.IsEnabled=Opt.FontPercent<140;
-            var reset=U.Btn(U.Text("还原",12.4,"Accent",true),()=>ChangeFont(100),"还原默认字号","Active",7,Math.Max(52,U.Type(48)),34);
-            reset.IsEnabled=Opt.FontPercent!=100;
-            fonts.Add(U.H(U.Box(stepper,"Base",8,"Line",2),reset.Space(9)),1);
+            var palette=card.Add(U.Grid("* a").Space(15,11,16,11));
+            palette.Add(U.V(U.Text("调色盘",13.6,"Ink",true),U.Text(Skin.Label(Opt)+"  ·  底色浓度 "+Opt.TintPercent+"%",12.1,"Muted").Space(0,3)).Space(0,0,6));
+            var chip=U.Box(null,"Transparent",9);chip.Background=new SolidColorBrush(Skin.Parse(Opt.SkinColor));chip.Width=17;chip.Height=17;
+            var open=U.ActionButton("调整外观","palette",OpenAppearance);
+            AutomationProperties.SetName(open,"打开调色盘");
+            palette.Add(U.H(chip,U.Text(Opt.SkinColor,12.6,"Body").Space(7,0,14),open),1);
+            card.Add(U.Line(false,"Rule").Space(15,0,15));
+            card.Add(ScaleRow("卡片大小","调整卡片宽度、高度和间距。",Opt.CardPercent,125,ChangeCardSize,"卡片"));
+            card.Add(U.Line(false,"Rule").Space(15,0,15));
+            card.Add(ScaleRow("界面字号","Ctrl 和 + 或 − 调整，Ctrl+0 还原。",Opt.FontPercent,140,ChangeFont,"字号"));
+            card.Add(U.Line(false,"Rule").Space(15,0,15));
+            var faces=card.Add(U.Grid("* a").Space(15,11,16,11));
+            faces.Add(U.Text("界面字体",13.6,"Ink",true));
+            var face=U.Grid("* a").Space(12,0,10);
+            face.Add(U.Text(Skin.FaceLabel(Opt.Typeface),12.6,"Body"));
+            face.Add(U.Icon("down","Muted",13),1);
+            var changeFace=faces.Add(U.Btn(face,null,"更换界面字体","Base",7,Math.Max(190,U.Type(165)),Math.Max(34,U.Type(28))),1);
+            changeFace.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+            changeFace.Click+=delegate{FaceMenu(changeFace);};
             panel.Add(U.Box(card,"Panel",10,"Line"));
             return panel;
+        }
+        FrameworkElement ScaleRow(string title,string description,int current,int max,Action<int> apply,string unit) {
+            var row=U.Grid("* a").Space(15,11,16,11);
+            row.Add(U.V(U.Text(title,13.6,"Ink",true),U.Para(description,12.1,"Muted",0,18).Space(0,3)).Space(0,0,6));
+            var stepper=U.H();
+            var minus=stepper.Add(U.Tool("min","缩小"+unit,()=>apply(current-5),"Body",false,18,32,30));
+            minus.IsEnabled=current>80;
+            var percent=stepper.Add(U.Text(current+"%",12.8,"Ink",true));
+            percent.Width=Math.Max(57,U.Type(54));percent.TextAlignment=TextAlignment.Center;
+            var plus=stepper.Add(U.Tool("plus","放大"+unit,()=>apply(current+5),"Body",false,18,32,30));
+            plus.IsEnabled=current<max;
+            var reset=U.Btn(U.Text("还原",12.4,"Accent",true),()=>apply(100),"还原默认"+unit,"Active",7,Math.Max(52,U.Type(48)),34);
+            reset.IsEnabled=current!=100;
+            row.Add(U.H(U.Box(stepper,"Base",8,"Line",2),reset.Space(9)),1);
+            return row;
         }
         FrameworkElement SettingRow(string icon,string title,string detail,bool value,Action<bool> change) {
             var grid=U.Grid("a * a");grid.Margin=U.M(15,12,17,12);
@@ -77,7 +99,7 @@ namespace ThreadKite
             detail.Add(U.Para(Demo?"演示模式使用内置数据，退出后清除设置。":"只读访问本机会话。窗口显示时约每 12 秒刷新，最小化或收进托盘后约每 60 秒刷新。出现待回复问题时，托盘图标显示红点。设置和备注使用当前 Windows 账户加密保存。",12.2,"Muted",0,20));
             panel.Add(U.Box(detail,"Panel",10,"Line",16));
             var footer=panel.Add(U.Grid("* a").Space(0,18));
-            footer.Add(U.H(U.LogoAt(21).Space(0,0,9),U.Text("纸鸢看板  ·  ThreadKite Desktop  1.1.0",12,"Muted")));
+            footer.Add(U.H(U.LogoAt(21).Space(0,0,9),U.Text("纸鸢看板  ·  ThreadKite Desktop  "+Program.Version,12,"Muted")));
             footer.Add(U.ActionButton("退出程序","power",ExitApp),1);
             scroll=workspace.Add(U.Scroll(panel).Space(0,0,-8));
         }

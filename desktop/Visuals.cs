@@ -6,6 +6,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Data;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Markup;
@@ -33,24 +34,63 @@ namespace ThreadKite
             if(brushes.TryGetValue(name,out value))return value;
             var result=new SolidColorBrush(ColorOf(name));result.Freeze();brushes[name]=result;return result;
         }
+        // WPF freezes ordinary brushes stored in application resources. A bound
+        // color stays live in the templates and in controls created from code.
+        sealed class Paint : DependencyObject
+        {
+            public static readonly DependencyProperty ShadeProperty=DependencyProperty.Register(
+                "Shade",typeof(Color),typeof(Paint),new PropertyMetadata(Colors.Transparent));
+            public Color Shade {get{return (Color)GetValue(ShadeProperty);}set{SetValue(ShadeProperty,value);}}
+        }
+        static readonly Dictionary<string,Paint> paints=new Dictionary<string,Paint>();
+        static bool liveColors;
+        static void Set(string key,Color color) {
+            // Normal use and the tray have no mutable brush listeners on the
+            // thousands of visual elements in a large board.
+            if(!liveColors) {
+                Brush existing;
+                if(brushes.TryGetValue(key,out existing) && existing.IsFrozen && ((SolidColorBrush)existing).Color==color)return;
+                var solid=new SolidColorBrush(color);solid.Freeze();
+                brushes[key]=solid;Application.Current.Resources[key]=solid;
+                return;
+            }
+            Paint paint;
+            if(paints.TryGetValue(key,out paint)) {
+                if(paint.Shade!=color)paint.Shade=color;
+                return;
+            }
+            paint=new Paint{Shade=color};paints.Add(key,paint);
+            var brush=new SolidColorBrush(color);
+            BindingOperations.SetBinding(brush,SolidColorBrush.ColorProperty,
+                new Binding("Shade"){Source=paint,Mode=BindingMode.OneWay});
+            brushes[key]=brush;Application.Current.Resources[key]=brush;
+        }
         static void Set(string key,string light,string night) {
-            var color=B(Dark?night:light); brushes[key]=color; Application.Current.Resources[key]=color;
+            Set(key,((SolidColorBrush)B(Dark?night:light)).Color);
         }
         public static void Start() {
             using(Stream resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("Resources.xaml"))
                 Application.Current.Resources.MergedDictionaries.Add((ResourceDictionary)XamlReader.Load(resource));
         }
-        public static void Apply(bool dark) {
+        public static void ApplySkin(AppearanceOptions options,bool live=false) {
+            liveColors=live;
+            if(!live)paints.Clear();
+            var skin=new Skin(Dark,options);
+            Set("Base",skin.Base);Set("Side",skin.Side);Set("Panel",skin.Panel);Set("Rail",skin.Rail);
+            Set("Line",skin.Line);Set("Rule",skin.Rule);Set("Thumb",skin.Thumb);
+            Set("Accent",skin.Accent);Set("Active",skin.Active);
+            Set("Primary",skin.Primary);Set("OnPrimary",skin.OnPrimary);Set("Sky",skin.Sky);
+            liveColors=false;
+        }
+        public static void Apply(bool dark,AppearanceOptions options,bool live=false) {
             Dark=dark;
-            Set("Base","#F4F6F6","#1D1E20"); Set("Side","#FBFCFC","#232426");
-            Set("Panel","#FFFFFF","#2B2C2F");Set("Rail","#EAEFEE","#242528");
-            Set("Hover","#0E163D35","#13FFFFFF");Set("Line","#DFE6E4","#3A3C40");
-            Set("Rule","#ECF0EE","#383A3E");Set("Thumb","#C6D4CF","#515359");
-            Set("Ink","#172F30","#EEEFF1");Set("Body","#425958","#CED0D3");
-            Set("Muted","#617572","#ADB0B6"); Set("Dim","#778984","#989DA5");
-            Set("Accent","#206957","#B6D5C8");Set("Active","#DEEEE8","#38413F");
-            Set("Primary","#176D5B","#B5D4C7");Set("OnPrimary","#FFFFFF","#202724");
-            Set("Ready","#1B705B","#A5CEBC");Set("ReadyBg","#E6F3ED","#35433E");
+            ApplySkin(options,live);
+            Set("Hover","#0E163D35","#13FFFFFF");
+            Set("Ink","#172F30","#ECF3F1");Set("Body","#425958","#CBD5D3");
+            Set("Progress","#687675","#A1AFAE");
+            Set("CardProgress","#6F7777","#94A29F");
+            Set("Muted","#596F6B","#A7B7B5"); Set("Dim","#697D79","#99AAA9");
+            Set("Ready","#18725C","#8AD9BD");Set("ReadyBg","#E6F3ED","#2A463E");
             Set("Wait","#AA571E","#E7BE92");Set("WaitBg","#FFF0DE","#463F36");
             Set("Danger","#B4403F","#F1A59F");Set("DangerBg","#FCEDEB","#493634");
             Set("Done","#3664A5","#A1BCE4");Set("DoneBg","#EAF1FE","#343E4D");
@@ -58,7 +98,6 @@ namespace ThreadKite
             Set("Gold","#AF7211","#F0C579");Set("GoldBg","#FCF1D6","#484033");
             Set("Grey","#607572","#B6BCC3");Set("GreyBg","#ECF1F0","#3A3D41");
             Set("Pink","#A84F74","#DBAAC3"); Set("PinkBg","#F9EAF1","#4A3941");
-            Set("Sky","#23524A","#32353A");
         }
         public static string Tone(string state) {
             switch(state) {
@@ -81,8 +120,16 @@ namespace ThreadKite
     {
         public static double TextScale=1.0;
         public static double Type(double size) {return Math.Max(10,Math.Round(size*TextScale*2)/2);}
-        public static readonly FontFamily Font=new FontFamily("Segoe UI, Microsoft YaHei UI");
-        public static readonly FontFamily TitleFont=new FontFamily("Segoe UI Variable Display, Microsoft YaHei UI");
+        public static readonly FontFamily DefaultFont=new FontFamily("Segoe UI, Microsoft YaHei UI");
+        static readonly FontFamily DefaultTitle=new FontFamily("Segoe UI Variable Display, Microsoft YaHei UI");
+        public static FontFamily Font=DefaultFont, TitleFont=DefaultTitle;
+        public static FontFamily Face(string key) {
+            return key=="system" || key==null || !Skin.Faces.ContainsKey(key)?DefaultFont:new FontFamily(key+", Segoe UI, Microsoft YaHei UI");
+        }
+        public static void Typography(AppearanceOptions look) {
+            TextScale=Options.ValidFont(look.FontPercent)/100.0;
+            Font=Face(look.Typeface); TitleFont=Font==DefaultFont?DefaultTitle:Font;
+        }
         public static readonly BitmapSource Logo=CreateLogo();
         static BitmapSource CreateLogo() {
             using(var resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("ThreadKite.ico")) {
@@ -165,9 +212,9 @@ namespace ThreadKite
             var icon=new Image{Source=Logo,Width=size,Height=size};
             RenderOptions.SetBitmapScalingMode(icon,BitmapScalingMode.HighQuality); return icon;
         }
-        public static Viewbox Icon(string name,string ink="Muted",double size=16,bool solid=false) {
+        public static Viewbox Icon(string name,string ink="Muted",double size=16,bool solid=false,double stroke=1.8) {
             Geometry g=Icons.Get(name);
-            var path=new ShapePath{Data=g,Stroke=B(ink),StrokeThickness=1.8,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round};
+            var path=new ShapePath{Data=g,Stroke=B(ink),StrokeThickness=stroke,StrokeLineJoin=PenLineJoin.Round,StrokeStartLineCap=PenLineCap.Round,StrokeEndLineCap=PenLineCap.Round};
             if(solid)path.Fill=B(ink);
             var host=new Canvas{Width=24,Height=24};host.Children.Add(path);
             return new Viewbox{Child=host,Width=size,Height=size,VerticalAlignment=VerticalAlignment.Center};

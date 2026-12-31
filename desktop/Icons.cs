@@ -57,6 +57,8 @@ namespace ThreadKite
                 case "min":d="M5 12H19";break;
                 case "restore":d="M4 8H16V20H4Z M8 8V4H20V16H16";break;
                 case "edit":d="M3 16L16 3L21 8L8 21H3Z M13 6L18 11";break;
+                case "palette":d="M12 2C6 2 2 6.3 2 12C2 17.4 6.2 22 11.8 22C14.6 22 15.4 20.1 14.2 18.3C13 16.4 14.3 14.8 16.1 14.8H18C21 14.8 22 13.1 22 10.8C22 5.7 17.2 2 12 2Z M6.5 12.8L6.5 13.1 M8.4 8.1L8.4 8.4 M12.7 6.6L12.7 6.9 M17 8.4L17 8.7";break;
+                case "fit":d="M3 8V4H7 M17 4H21V8 M21 16V20H17 M7 20H3V16 M7 8H17V16H7Z";break;
                 default:d="M4 12H20";break;
             }
             g=Geometry.Parse(d);g.Freeze();cache[key]=g;return g;

@@ -16,8 +16,11 @@ using Drawing=System.Drawing;
 [assembly:AssemblyDescription("ThreadKite Desktop · 本地会话看板")]
 [assembly:AssemblyProduct("ThreadKite Desktop")]
 [assembly:AssemblyCompany("ThreadKite")]
-[assembly:AssemblyVersion("1.1.0.0")]
-[assembly:AssemblyFileVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.2.1.0")]
+[assembly:AssemblyFileVersion("1.2.1.0")]
+#if PREVIEW
+[assembly:AssemblyInformationalVersion("1.2.1-preview")]
+#endif
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8",FrameworkDisplayName=".NET Framework 4.8")]
 [assembly:DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
@@ -25,17 +28,23 @@ namespace ThreadKite
 {
     internal static class Program
     {
+#if PREVIEW
+        public static readonly bool Preview=true;
+#else
+        public static readonly bool Preview=false;
+#endif
+        public static string AppName { get {return Preview?"纸鸢看板 · 预览":"纸鸢看板";} }
+        public static string Version { get {return typeof(Program).Assembly.GetName().Version.ToString(3)+(Preview?" 预览版":"");} }
         [STAThread]
         public static int Main(string[] args) {
             bool demo=args.Contains("--demo"),tray=args.Contains("--tray");
             bool created;
-            string name=@"Local\ThreadKite.Desktop."+(demo?"Demo.":"")+WindowsIdentity.GetCurrent().User.Value;
+            string name=@"Local\ThreadKite.Desktop."+(Preview?"Preview.":"")+(demo?"Demo.":"")+WindowsIdentity.GetCurrent().User.Value;
             using(var once=new Mutex(true,name,out created))
             using(var signal=new EventWaitHandle(false,EventResetMode.AutoReset,name+".show")) {
                 if(!created) { if(!tray)signal.Set();return 0; }
                 try {
-                    var storage=new Storage(demo?"":Storage.DefaultFolder);
-                    storage.Load(!demo);
+                    var storage=Storage.Open(demo,Preview);
                     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
                     Theme.Start();
                     var board=new Board(storage,demo,false);
@@ -52,13 +61,14 @@ namespace ThreadKite
                     // Never log text, filenames, full exception messages or session data.
                     try {
                         if(!demo) {
-                            Directory.CreateDirectory(Storage.DefaultFolder);
+                            string folder=Preview?Path.Combine(J.Local,"ThreadKite","DesktopPreview"):Storage.DefaultFolder;
+                            Directory.CreateDirectory(folder);
                             string log=DateTime.Now.ToString("s")+" "+e.GetType().Name+" "+e.HResult;
                             var frames=new StackTrace(e,false).GetFrames();
                             if(frames!=null) foreach(var f in frames.Take(14)) {
                                 var m=f.GetMethod();if(m!=null && m.DeclaringType!=null)log+="\r\n"+m.DeclaringType.Name+"."+m.Name;
                             }
-                            File.WriteAllText(Path.Combine(Storage.DefaultFolder,"startup.log"),log);
+                            File.WriteAllText(Path.Combine(folder,"startup.log"),log);
                         }
                     } catch(Exception) {}
                     if(!tray)MessageBox.Show("纸鸢看板无法启动。请检查本机 .NET Framework 和数据目录权限。","纸鸢看板",MessageBoxButton.OK,MessageBoxImage.Warning);
@@ -78,7 +88,7 @@ namespace ThreadKite
             board=parent;
             using(var file=Assembly.GetExecutingAssembly().GetManifestResourceStream("ThreadKite.ico"))
                 logo=new Drawing.Icon(file,32,32);
-            icon=new Forms.NotifyIcon{Icon=logo,Text="纸鸢看板 · ThreadKite"};
+            icon=new Forms.NotifyIcon{Icon=logo,Text=Program.AppName+" · ThreadKite"};
             icon.MouseClick+=delegate(object sender,Forms.MouseEventArgs e){if(e.Button==Forms.MouseButtons.Left)Post(board.Restore);};
             Menu();icon.Visible=true;
         }
@@ -131,7 +141,7 @@ namespace ThreadKite
             }
         }
         public void Update(int working,int pending,int attention) {
-            string text="纸鸢看板 · 进行中 "+working+"  · 待回复 "+pending+"  · 需跟进 "+attention;
+            string text=Program.AppName+" · 进行中 "+working+"  · 待回复 "+pending+"  · 需跟进 "+attention;
             if(icon.Text!=text)icon.Text=text;
             if(pending>0 && pendingLogo==null)pendingLogo=WithDot(logo);
             var desired=pending>0?pendingLogo:logo;

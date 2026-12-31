@@ -1,16 +1,36 @@
-# 纸鸢看板 · ThreadKite Desktop 1.1
+# 纸鸢看板 · ThreadKite Desktop 1.2.1
 
 纸鸢看板是 Windows 本地会话管理工具，按项目汇总 Codex、Claude Code、Gemini CLI、Copilot CLI、OpenCode 和自定义事件。每张卡片对应一个会话，默认显示当前轮次的状态与最近一条文字进展。
 
 桌面版使用 WPF 绘制界面，通过 Windows 自带的 SQLite 组件和本地日志读取会话。程序无需浏览器、WebView、Node.js 或本地 HTTP 服务。
 
-[下载 Windows x64 便携包](https://github.com/Nominalmagician/threadkite/releases/download/desktop-v1.1.0/ThreadKite-Desktop-1.1.0-win-x64.zip) · [更新记录与校验文件](https://github.com/Nominalmagician/threadkite/releases/tag/desktop-v1.1.0)
+[下载 Windows x64 便携包](https://github.com/Nominalmagician/threadkite/releases/download/desktop-v1.2.1/ThreadKite-Desktop-1.2.1-win-x64.zip) · [更新记录与校验文件](https://github.com/Nominalmagician/threadkite/releases/tag/desktop-v1.2.1) · [构建与测试](https://github.com/Nominalmagician/threadkite/blob/desktop-v1.2.1/desktop/BUILDING.md)
 
 ## 运行要求
 
 - Windows 11 x64，.NET Framework 4.8 或更高版本，系统提供 `winsqlite3.dll`。
 - 运行账户需要对相应的会话目录有读取权限。
 - 解压后双击 `ThreadKite.exe`。主程序可以单独运行，无需管理员权限。安装了快捷方式时，也可从桌面或开始菜单打开「纸鸢看板」。
+
+## 外观与调色盘
+
+工作区空间充足时，首次启动的窗口大小为 1280 × 832 逻辑像素。程序在后续启动时恢复上次保存的位置和大小。在默认字号和卡片大小下，该窗口可完整显示四行、每行四张卡片。窗口较矮时，看板会适当减小卡片内的留白，保留已选字号。
+
+总览栏中的图标和加粗文字标识四种会话状态。卡片摘要使用较小的灰色文字，单击卡片可查看完整正文。可通过[浅色预览](https://github.com/Nominalmagician/threadkite/blob/desktop-v1.2.1/desktop/preview-light.png)、[深色预览](https://github.com/Nominalmagician/threadkite/blob/desktop-v1.2.1/desktop/preview-dark.png)和[调色盘预览](https://github.com/Nominalmagician/threadkite/blob/desktop-v1.2.1/desktop/preview-palette.png)查看界面示例。
+
+单击会话工具栏中的「外观」或选择「设置 → 外观 → 调整外观」。窄窗口中，工具栏只显示调色盘图标。面板打开后，当前会话以卡片形式预览。单击「保存」应用设置。单击「取消」、面板右上角的关闭按钮或面板外的空白处可放弃修改。也可按 `Esc` 关闭当前菜单或面板。
+
+| 选项 | 用法 |
+| --- | --- |
+| 主题色 | 选择八种预设配色之一，或在彩条上选择色相，在上方色板中调整饱和度与明度。支持输入六位十六进制色值，如 `#4EB79C`。 |
+| 底色浓度 | 0% 至 100%。只调节背景、侧栏和卡片的着色程度。默认配色「雾松」的底色浓度为 45%。按钮文字根据背景自动调整对比度。 |
+| 卡片大小 | 80% 至 125%，每次调整 5 个百分点。改变卡片高度、目标宽度和间距，保留当前字号。大字号下会为标题、两行正文和状态栏保留必要空间。 |
+| 适合窗口 | 根据当前窗口、筛选结果和字号，选择能显示全部卡片的最大尺寸。如果 80% 时仍放不下，需滚动查看。再次调整窗口或会话数量后可重新计算。 |
+| 界面字号 | 80% 至 140%，每次调整 5 个百分点。适用于总览、会话、详情、设置和迷你窗口。 |
+| 界面字体 | 可选系统默认字体以及本机已安装的常用中文字体。 |
+| 恢复默认 | 恢复「雾松」、标准卡片、100% 字号和系统默认字体。深浅模式保持不变。单击「保存」生效。 |
+
+调色盘中的修改仅在保存后写入本地设置。「设置 → 外观」中的独立加减按钮和字体菜单会立即保存。主题色与深浅模式相互独立，切换模式时保留配色。状态颜色和山水插画的颜色由应用单独定义。
 
 ## 窗口和主题
 
@@ -26,7 +46,7 @@
 | 再次打开 | 单击系统托盘中的纸飞机图标，或再次启动程序。Windows 可能将图标折叠到任务栏的隐藏图标菜单。 |
 | 完全退出 | 右键单击托盘图标并选择「退出纸鸢看板」，或在看板内按 `Ctrl+Q`。 |
 
-字号和主题在重启后保留。字号调整适用于总览、会话卡片、详情、设置和迷你窗口。卡片列数随可用空间和字号自动调整。程序不更改 Windows 配色，不注册全局快捷键，不添加开机启动项。
+卡片列数随可用宽度、卡片尺寸和字号自动调整。所有已保存的外观选项在重启后保留。程序不更改 Windows 配色，不注册全局快捷键，不添加开机启动项。
 
 ## 会话状态与操作
 
@@ -92,7 +112,7 @@ Codex 优先读取当前版本的会话数据库。数据库尚未索引的可�
 
 | 本机文件 | 用途 |
 | --- | --- |
-| `%LOCALAPPDATA%\ThreadKite\Desktop\state.dpapi` | 主题、字号、窗口、星标、备注、别名和查看记录 |
+| `%LOCALAPPDATA%\ThreadKite\Desktop\state.dpapi` | 配色、卡片大小、字体、字号、窗口、星标、备注、别名和查看记录 |
 | `%LOCALAPPDATA%\ThreadKite\Desktop\catalog.dpapi` | 可选的本机项目名称和任务说明映射 |
 | `%LOCALAPPDATA%\ThreadKite\Desktop\startup.log` | 仅在启动异常时写入错误类型和方法名 |
 
@@ -108,6 +128,10 @@ Codex 优先读取当前版本的会话数据库。数据库尚未索引的可�
 
 `--tray` 仅启动托盘实例，不弹出主窗口。`--demo` 使用内置示例，不读取个人会话或持久化偏好。演示实例与正常实例相互独立。
 
+### 本地预览版
+
+通过 `Build.ps1 -Preview` 构建的 `ThreadKite.Preview.exe` 与正式版可同时运行。预览版首次启动会读取本机正式版偏好，此后的修改保存在 `%LOCALAPPDATA%\ThreadKite\DesktopPreview`，不会回写正式版。两个版本读取同一批本机会话和项目映射。预览版默认关闭窗口即退出。使用 `--demo` 可在不读取个人会话的情况下试用。
+
 ## 故障排查
 
 - **会话未出现**　检查是否选中了项目、来源或状态筛选器。切换到「全部会话」，清空搜索并按 `F5`。若仍未出现，检查数据源目录及读取权限。
@@ -117,13 +141,16 @@ Codex 优先读取当前版本的会话数据库。数据库尚未索引的可�
 
 ## 更新与校验
 
-从 [GitHub Releases](https://github.com/Nominalmagician/threadkite/releases) 下载便携包与 `SHA256SUMS.txt`。本版程序未做 Authenticode 签名。可使用 PowerShell 核对压缩包的 SHA-256 值。
+从 [GitHub Releases](https://github.com/Nominalmagician/threadkite/releases/tag/desktop-v1.2.1) 下载便携包或单文件程序，以及 `SHA256SUMS.txt`。本版程序未做 Authenticode 签名。在 PowerShell 中计算所下载文件的 SHA-256 值，与校验文件中同名条目的值比对。
 
 ```powershell
-Get-FileHash .\ThreadKite-Desktop-1.1.0-win-x64.zip -Algorithm SHA256
+# 便携包
+Get-FileHash .\ThreadKite-Desktop-1.2.1-win-x64.zip -Algorithm SHA256
+# 单文件程序或解压后的程序
+Get-FileHash .\ThreadKite.exe -Algorithm SHA256
 ```
 
-更新前从托盘完全退出旧版，再替换 `ThreadKite.exe`。原有的主题、星标、备注等设置保留。由 1.0 升级时，新增的字号设置默认为 100%。
+更新前从托盘完全退出旧版，再替换 `ThreadKite.exe`。原有的主题、星标、备注等设置保留。旧版未设置的外观选项使用默认值。
 
 ## 许可
 

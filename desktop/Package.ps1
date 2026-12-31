@@ -6,10 +6,13 @@ Push-Location $PSScriptRoot
 try {
     $program=Get-Item -LiteralPath 'bin\ThreadKite.exe'
     $version=([Version]$program.VersionInfo.FileVersion).ToString(3)
+    $manifest=[xml](Get-Content -Raw -LiteralPath 'App.manifest')
+    if($program.VersionInfo.FileVersion -ne $manifest.assembly.assemblyIdentity.version){throw 'Version mismatch. Run Build.ps1 before packaging.'}
     $folder=Join-Path $PSScriptRoot 'dist'
     [void][IO.Directory]::CreateDirectory($folder)
     $source=@('App.manifest','Build.ps1','Install.ps1','Package.ps1','Import-Catalog.ps1','LICENSE','README.md','BUILDING.md','ThreadKite.ico','Resources.xaml',
         'Adapters.cs','Board.cs','BoardData.cs','Codex.cs','Details.cs','Icons.cs','Journal.cs','Model.cs','Program.cs','Reader.cs','Results.cs','Scenery.cs','Settings.cs','Shell.cs','Storage.cs','Visuals.cs',
+        'Skin.cs','PaletteControls.cs','Appearance.cs','tests\AppearanceChecks.cs',
         'tests\Checks.cs','tests\Fixtures.cs','tests\Layout.cs','tests\ModelChecks.cs','.gitignore')
     $binary=@('bin\ThreadKite.exe','README.md','LICENSE')
     $checksums=@()

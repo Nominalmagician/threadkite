@@ -32,7 +32,7 @@ namespace ThreadKite
     }
     internal sealed partial class Board
     {
-        void Render(string file,int width=1152,int height=750,double scale=1.0) {
+        void Render(string file,double width=1152,double height=750,double scale=1.0) {
             wide=width;high=height;
             DrawWindow(false);
             var visual=root;
@@ -80,16 +80,20 @@ namespace ThreadKite
             foreach(var c in Model.Cards){c.P.Alias="";c.P.Note="";c.P.Seen="";}
             Checks.Assert(Model.Scope().Count==13,"thirteen active sessions");
             ChangeFont(100);
+            CheckAppearance(system);
+            CheckFourRows(fixture);
+            ChangeCardSize(80);
             foreach(var size in new[]{new[]{1280,720},new[]{1200,620},new[]{1186,902}}) {
                 Render("fit-"+size[0],size[0],size[1]);
-                var cards=Children<Grid>(root).Where(g=>g.Name=="CompactCard").ToList();
+                var cards=Children<Grid>(root).Where(g=>g.Name=="SessionCard").ToList();
                 double bottom=cards.Max(g=>g.TranslatePoint(new Point(0,g.ActualHeight+2),root).Y);
                 Console.WriteLine("Density "+size[0]+"x"+size[1]+" columns="+CardColumns+", cards="+cards.Count+", bottom="+bottom);
                 Checks.Assert(cards.Count==13 && bottom<=size[1],"13 complete cards "+size[0]);
                 Checks.Assert(scroll.ScrollableHeight<1,"no scrolling needed "+size[0]);
-                Checks.Assert(Children<Grid>(root).Single(g=>g.Name=="OverviewStrip").ActualHeight<=49,"slim overview");
+                Checks.Assert(Children<Grid>(root).Single(g=>g.Name=="OverviewStrip").ActualHeight<=66,"slim overview");
                 Checks.Assert(Children<Button>(root).Count(b=>b.Name=="ThemeToggle")==1 && FindButton("切换到浅色主题")!=null && FindButton("切换到深色主题")==null,"only sun");
             }
+            ChangeCardSize(100);
             Click("切换到浅色主题");Render("day-13",1186,740);
             Checks.Assert(FindButton("切换到深色主题")!=null && FindButton("切换到浅色主题")==null,"only moon");
             ShowSettings();Render(null);

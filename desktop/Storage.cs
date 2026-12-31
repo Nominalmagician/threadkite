@@ -147,13 +147,37 @@ namespace ThreadKite
                 Seen=p.S("seen"), Turn=J.First(turn,p.S("forTurn")), Handled=J.Items(p.Get("handled")).OfType<string>().ToList()};
         }
     }
-    internal sealed class Options
+    // Keep the existing flat JSON schema. A temporary AppearanceOptions never contains
+    // session data, window positions or other preferences.
+    internal class AppearanceOptions
+    {
+        public const string DefaultColor="#4EB79C";
+        public const int DefaultTint=45;
+        public string SkinColor=DefaultColor, Typeface="system";
+        public int TintPercent=DefaultTint, CardPercent=100, FontPercent=100;
+        static int Percent(int value,int max) {
+            return Math.Max(80,Math.Min(max,((Math.Max(0,Math.Min(max,value))+2)/5)*5));
+        }
+        public static int ValidFont(int value) {return Percent(value,140);}
+        public static int ValidCard(int value) {return Percent(value,125);}
+        public void Normalize() {
+            string color;
+            SkinColor=Skin.TryHex(SkinColor,out color)?color:DefaultColor;
+            TintPercent=Math.Max(0,Math.Min(100,TintPercent));
+            CardPercent=ValidCard(CardPercent);FontPercent=ValidFont(FontPercent);
+            if(!Skin.Faces.Any(f=>f.Key==Typeface))Typeface="system";
+        }
+        public void CopyFrom(AppearanceOptions from) {
+            SkinColor=from.SkinColor;TintPercent=from.TintPercent;Typeface=from.Typeface;
+            CardPercent=from.CardPercent;FontPercent=from.FontPercent;
+            Normalize();
+        }
+    }
+    internal sealed class Options : AppearanceOptions
     {
         public string Theme="system", Layout="cards";
         public bool Tray=true, Private=false, MiniTop=true, HideCompleted=false;
         public string Sort="smart";
-        public int FontPercent=100;
-        public static int ValidFont(int value) { return Math.Max(80,Math.Min(140,((Math.Max(0,Math.Min(140,value))+2)/5)*5)); }
         public double MiniLeft=0,MiniTopAt=0,MiniHeight=496;
         public bool HasMiniPosition=false;
         public double Width=0,Height=0,Left=0,Top=0;
@@ -177,14 +201,35 @@ namespace ThreadKite
         public bool ReadError, WriteError;
         public int LegacyCount;
         public static string DefaultFolder { get { return Path.Combine(J.Local,"ThreadKite","Desktop"); } }
-        public Storage(string folder) { Folder=folder; }
+        readonly string catalogFolder;
+        public Storage(string folder,string sharedCatalog=null) { Folder=folder;catalogFolder=sharedCatalog??folder; }
+        public static Storage Open(bool demo,bool preview) {
+            if(demo)return new Storage("");
+            if(!preview) {
+                var current=new Storage(DefaultFolder);current.Load(true);return current;
+            }
+            return OpenPreview(DefaultFolder,Path.Combine(J.Local,"ThreadKite","DesktopPreview"));
+        }
+        // Use a separate state file and instance for local reviews. Never save through
+        // the original store, even when both builds are running at the same time.
+        internal static Storage OpenPreview(string original,string folder) {
+            var preview=new Storage(folder,original);
+            if(File.Exists(Path.Combine(folder,"state.dpapi")))preview.Load(false);
+            else {
+                var current=new Storage(original);current.Load(false);
+                preview.State=current.State;
+                if(current.ReadError)preview.State.Private=true;
+                preview.State.Tray=false;
+            }
+            return preview;
+        }
         public static string Decrypt(string path) {
             var info = new FileInfo(path);
             if (info.Length>20*1024*1024) throw new InvalidDataException();
             return Encoding.UTF8.GetString(ProtectedData.Unprotect(File.ReadAllBytes(path),null,DataProtectionScope.CurrentUser));
         }
         public Obj Catalog() {
-            var file=Path.Combine(Folder,"catalog.dpapi");
+            var file=Path.Combine(catalogFolder,"catalog.dpapi");
             try { return File.Exists(file) ? J.Parse(Decrypt(file)) : null; } catch (Exception) { return null; }
         }
         public void Load(bool import)
@@ -202,7 +247,7 @@ namespace ThreadKite
                 Import(Path.Combine(J.Env("THREADKITE_HOME",Path.Combine(J.Home,".threadkite")),"preferences.sqlite"));
                 Save();
             }
-            State.FontPercent=Options.ValidFont(State.FontPercent);
+            State.Normalize();
             if(!new[]{"system","light","dark"}.Contains(State.Theme)) State.Theme="system";
             if(!new[]{"cards","list","board"}.Contains(State.Layout)) State.Layout="cards";
         }
